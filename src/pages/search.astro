@@ -1,28 +1,51 @@
 ---
-// Minimal placeholder — a real client-side or server-backed search index
-// is future work (out of scope per Skeleton-Build-Spec.md §13); this page
-// exists so the /search route resolves per the routing map (§5).
+// /search — exact replica of the live Webflow "Search Results" utility page
+// (bare: no site header/footer; Webflow's unstyled default markup). Webflow's
+// site search doesn't exist off Webflow, so the results come from
+// /search-index.json, filtered in the browser, and are rendered with the same
+// markup live uses (.search-result-items: title link, URL, excerpt with the
+// matched words in <strong>). ?query= works like on live.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
+import { getSiteInfo } from "../lib/data/site";
+
+const site = await getSiteInfo();
+const host = new URL(site.url ?? "https://example.com").host;
 ---
 
-<BaseLayout title="Search">
-  <PageHeaderBanner heading="Search" />
-  <div class="page-section">
-    <form class="search-form" role="search">
-      <label for="search-input" class="sr-only">Search</label>
-      <input id="search-input" type="search" name="q" placeholder="Search the site&hellip;" />
-      <button type="submit">Search</button>
-    </form>
-    <p class="search-note">Search results aren't wired up yet — this is a placeholder page.</p>
-  </div>
+<BaseLayout title="Search Results" titleTemplate="full" noindex bare breadcrumb={false}>
+<div class="w-container">
+<h1>Search results</h1>
+<form action="/search" class="w-form"><label for="search">Search</label><input class="w-input" maxlength="256" name="query" placeholder="Search…" type="search" id="search" required="" /><input type="submit" class="w-button" value="Search" /></form>
+<div data-search-results data-host={host}>
+<div>
+<div>No matching results.</div></div></div></div>
 </BaseLayout>
 
-<style>
-  .page-section { max-width: 40rem; margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-  .search-form { display: flex; gap: var(--space-sm); }
-  .search-form input { flex: 1; padding: var(--space-sm); border: 1px solid var(--light-grey); border-radius: var(--radius-sm); }
-  .search-form button { padding: var(--space-sm) var(--space-lg); background: var(--cta); color: var(--on-cta); border: 0; border-radius: var(--radius-sm); cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-ease); }
-  .search-form button:hover { background: var(--cta-hover); }
-  .search-note { color: var(--text-muted); font-size: var(--font-size-sm); margin-block-start: var(--space-md); }
-</style>
+<script>
+  type Entry = { url: string; title: string; text: string };
+  const box = document.querySelector<HTMLElement>("[data-search-results]")!;
+  const input = document.querySelector<HTMLInputElement>("#search")!;
+  const host = box.dataset.host!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const q = (new URLSearchParams(location.search).get("query") ?? "").trim();
+  input.value = q;
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (terms.length) {
+    fetch("/search-index.json").then((r) => r.json()).then((index: Entry[]) => {
+      const hits = index.filter((e) => terms.every((t) => `${e.title} ${e.text}`.toLowerCase().includes(t)));
+      if (!hits.length) return;
+      const re = new RegExp(`(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "ig");
+      // Webflow-style excerpt: ~30 words around the first match, matches in <strong>.
+      const excerpt = (text: string) => {
+        const words = text.split(/\s+/);
+        const at = Math.max(0, words.findIndex((w) => re.test(w)));
+        re.lastIndex = 0;
+        const slice = words.slice(Math.max(0, at - 4), Math.max(0, at - 4) + 30).join(" ");
+        return slice.split(re).filter(Boolean).map((part) => (re.test(part) ? (re.lastIndex = 0, `<strong>${esc(part)}</strong>`) : (re.lastIndex = 0, `<span>${esc(part)}</span>`))).join("") + "<span>…</span>";
+      };
+      box.innerHTML = `<div class="search-result-items">${hits
+        .map((e) => `<div><a href="${esc(e.url)}">${esc(e.title)}</a><div>${esc(host + (e.url === "/" ? "/" : e.url))}</div><p>${excerpt(e.text)}</p></div>`)
+        .join("")}</div>`;
+    });
+  }
+</script>

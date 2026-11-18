@@ -1,28 +1,25 @@
 ---
-// ServicesSidebar mounted 2026-09-17 (direct instruction: every
-// services-related page always carries it). No active category here —
-// this page browses everything.
+// /services — exact replica of the live "Services" page (Webflow, template
+// V2.5): page header + the Services collection list (every published service,
+// sorted by Name, as on live) as icon cards.
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../../components/PageHeaderBanner.astro";
-import ServiceGrid from "../../components/ServiceGrid.astro";
-import ServicesSidebar from "../../components/ServicesSidebar.astro";
+import WfPageHeader from "../../components/WfPageHeader.astro";
 import { getAllServices } from "../../lib/data/services";
-import bannerGeneric from "../../assets/banner-generic.png";
+import { serviceHref } from "../../lib/data/navServices";
 
-const services = await getAllServices();
+const services = (await getAllServices()).sort((a, b) => a.data.name.localeCompare(b.data.name, "en"));
 ---
 
-<BaseLayout title="Our Services" description="Explore our full range of veterinary services.">
-  <PageHeaderBanner heading="Veterinary Services" image={bannerGeneric} />
-  <div class="services-layout">
-    <div class="page-section">
-      <ServiceGrid services={services} />
-    </div>
-    <ServicesSidebar />
-  </div>
+<BaseLayout title={"Our Services I Trigg County Veterinary Clinic"} titleTemplate="full" description={"Shaina Hart, DVM Is A Highly-rated, experienced, Doctor! Our Staff Treats Your Pet Like One Of Their Own. Call Us Today & Schedule Your Appointment."}>
+<WfPageHeader title="Veterinary Services" titleClass="display-1 banner-title" />
+<div class="general-section">
+<div class="container w-container">
+<div class="w-dyn-list">
+<div role="list" class="services-grid w-dyn-items">{services.map((s) => (
+<div role="listitem" class="w-dyn-item">
+<a href={serviceHref(s)} class="service-link-block w-inline-block">
+<div class="service-link-icon-wrapper">
+{s.data.serviceIcon && <img src={s.data.serviceIcon.src} loading="lazy" alt="" class="graphic-icon service-link-icon" />}</div>
+<h2 class="service-link-heading">{s.data.name}</h2>
+<div class="button button-color service-link-button">Learn More</div></a></div>))}</div></div></div></div>
 </BaseLayout>
-
-<style>
-  .services-layout { max-width: var(--container-max); margin-inline: auto; padding: var(--space-xl) var(--space-md); display: flex; gap: var(--space-xl); align-items: flex-start; flex-wrap: wrap; }
-  .page-section { flex: 1 1 30rem; }
-</style>

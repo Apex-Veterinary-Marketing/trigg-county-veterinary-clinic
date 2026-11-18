@@ -1,0 +1,79 @@
+// Generate src/components/Header.astro from a downloaded live page (Trigg County replica).
+//
+//   node scripts/webflow-replica/gen-header.mjs <live.html>
+//
+// Ports the live <header class="header"> navbar 1:1 (port.mjs), then wires the
+// CMS-bound parts to the content layer: logos/address/hours/phone from site.ts,
+// the social icons (Practice Social Links), the Services dropdown (Services by
+// category) and the booking button. NavRuntime.astro hooks: data-header,
+// data-nav-button, data-nav-menu, data-nav-overlay.
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+
+const [, , src] = process.argv;
+const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, "$1"));
+const root = path.resolve(here, "../..");
+let n = execFileSync(process.execPath, [path.join(here, "port.mjs"), src, "header"], { encoding: "utf8" });
+
+const sub = (re, to, count = 1) => {
+  const hits = n.match(new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g"))?.length ?? 0;
+  if (hits !== count) throw new Error(`expected ${count} match(es) for ${re}, got ${hits}`);
+  n = n.replace(re, to);
+};
+sub(/ data-animation="default" data-collapse="medium" data-duration="400" data-easing="ease" data-easing2="ease" role="banner" class="navbar w-nav">/, ' data-collapse="medium" role="banner" class="navbar w-nav" data-header>');
+sub(/<div class="menu-button w-nav-button">/, '<div class="menu-button w-nav-button" role="button" tabindex="0" aria-label="menu" aria-expanded="false" data-nav-button>');
+sub(/<nav role="navigation" class="nav-menu w-nav-menu /, '<nav role="navigation" data-nav-menu class="nav-menu w-nav-menu ');
+sub(/<div class="([^"]*)w-dropdown-toggle">/g, '<div class="$1w-dropdown-toggle" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">', 5);
+sub(/w-icon-dropdown-toggle"><\/div>/g, 'w-icon-dropdown-toggle" aria-hidden="true"></div>', 5);
+sub(/ data-(?:hover|delay)="[^"]*"/g, "", 10);
+// current-page marks are set at runtime (NavRuntime)
+sub(/ aria-current="page"/g, "", 2);
+sub(/ w--current"/g, '"', 2);
+// logos + practice information (CMS: Practice Information)
+sub(/src="\/images\/site\/white 2026, 04_34_05 p\.m\.\.png"/, "src={site.logoWhite}");
+sub(/src="\/images\/site\/logo trigg county\.png"/, "src={site.logoColor}");
+sub(/>81 Roger Thomas Road</, ">{site.address}<");
+sub(/>Cadiz, KY 42211</, ">{site.addressLine2}<");
+sub(/<div class="practice-info-navbar schedule w-richtext"><p>.*?<\/p><\/div>/, '<div class="practice-info-navbar schedule w-richtext" set:html={site.hours}></div>');
+// social icons (CMS: Practice Social Links, live order: newest first, only items with a link)
+sub(/(<div role="list" class="social-collection-list social-collection-list-home navbar-social-media-icons w-dyn-items">)[\s\S]*?<\/div>(<\/div><\/div>)/,
+  `$1{headerSocials.map((s) => (<div role="listitem" class="w-dyn-item"><a rel="me nofollow" href={s.data.link} target="_blank" class="social-icon-link w-inline-block"><div class="social-icon ci-font">{s.data.glyph}</div></a></div>))}$2`);
+// booking (IX2 "Button Animation": lifts on hover)
+sub(/href="https:\/\/app\.vello\.idexx\.com\/book\/[^"]*"/, "href={site.bookingUrl} data-lift");
+// Services dropdown (CMS: Services by Services Category, sorted by name)
+const l2 = (label, list) =>
+  `<div class="dropdown-l2-wrapper w-dropdown">\n<div class="dropdown-link dropdown-l2-link w-dropdown-toggle" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">\n<div class="dropdown-l2-icon w-icon-dropdown-toggle" aria-hidden="true"></div>\n<div>${label}</div></div>\n<nav class="dropdown-list-2 w-dropdown-list">\n<div class="w-dyn-list">\n<div role="list" class="w-dyn-items">{${list}.map((s) => (<div role="listitem" class="collection-item-2 w-dyn-item">\n<a href={serviceHref(s)} class="dropdown-link w-inline-block">\n<div>{serviceLabel(s)}</div></a></div>))}</div></div></nav></div>`;
+sub(/<div class="dropdown-l2-wrapper w-dropdown">[\s\S]*?<\/nav><\/div>\n?<div class="dropdown-l2-wrapper w-dropdown">[\s\S]*?<\/nav><\/div>/,
+  `${l2("Dental Care", "dental")}\n${l2("Surgery", "surgery")}`);
+sub(/<div class="w-dyn-list">\n?<div role="list" class="w-dyn-items">\n?<div role="listitem" class="w-dyn-item">\n?<a href="\/services\/allergy-testing-near-me"[\s\S]*?<\/div><\/div>(\n?<a href="\/services" class="dropdown-link">)/,
+  `<div class="w-dyn-list">\n<div role="list" class="w-dyn-items">{general.map((s) => (<div role="listitem" class="w-dyn-item">\n<a href={serviceHref(s)} class="dropdown-link w-inline-block">\n<div>{serviceLabel(s)}</div></a></div>))}</div></div>$1`);
+// webflow.js appends the mobile-menu overlay to the navbar
+n = n.replace(/<\/div>\s*$/, '<div class="w-nav-overlay" data-nav-overlay></div></div>');
+
+const astro = `---
+// Sitewide header: exact replica of the live triggcountyvet.com Webflow navbar
+// (agency template V2.5 "Header" component), generated by
+// scripts/webflow-replica/gen-header.mjs. Markup and class names are the
+// Webflow ones 1:1 (styles: styles/site-webflow.css). CMS-bound parts read the
+// content layer: address, hours, phone and logos (site.ts = Practice
+// Information), social icons (Practice Social Links) and the Services dropdown
+// (Services grouped by category, sorted by name, as the live collection lists).
+// Behaviour webflow.js/IX2 give the live site lives in NavRuntime.astro.
+import { getSiteInfo } from "../lib/data/site";
+import { phoneHref } from "../lib/utils/phone";
+import { getAllSocialLinks } from "../lib/data/socialLinks";
+import { getNavServices, serviceHref, serviceLabel } from "../lib/data/navServices";
+
+const site = await getSiteInfo();
+const tel = phoneHref(site);
+const headerSocials = (await getAllSocialLinks()).filter((s) => s.data.link).reverse();
+const { dental, surgery, general } = await getNavServices();
+---
+
+<header class="header">
+${n.replace(/><(?=div|nav|a |header)/g, ">\n<").trim()}
+</header>
+`;
+fs.writeFileSync(path.join(root, "src/components/Header.astro"), astro);
+console.log("Header.astro");

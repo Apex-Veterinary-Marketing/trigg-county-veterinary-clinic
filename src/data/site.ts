@@ -21,6 +21,10 @@ export interface SiteInfo {
   phoneNumber?: string;
   callTrackingNumber?: string; // e.g. "+18635914728" — dialed, never displayed
   email?: string;
+  // Who receives form submissions. The Gravity Forms notifications are set in
+  // WordPress; a Webflow-style form on the site (data-mailto-form) is mailed to
+  // these. Defaults to [email].
+  formRecipients?: string[];
   address?: string; // street line — see showStreetAddress
   addressLine2?: string; // "City, ST 00000"
   addressLocality?: string; // city, for the schema PostalAddress
@@ -76,36 +80,50 @@ export interface SiteInfo {
   businessSchemaType?: string | string[];
 }
 
-// Placeholder example data — replace during client intake. Kept non-empty
-// so components/pages have something real to render while the skeleton is
-// being built and reviewed.
+// Trigg County Veterinary Clinic — from the live Webflow "Practice Information"
+// CMS item (triggcountyvet.com, Webflow site 69e26169778af34dad39563b).
 export const siteInfo: SiteInfo = {
-  practiceName: "[Practice Name]",
-  phoneNumber: "(000) 000-0000",
-  email: "hello@example.com",
-  address: "123 Main St",
-  addressLine2: "[City, ST 00000]",
-  bookingUrl: "/appointment-request",
+  practiceName: "Trigg County Veterinary Clinic",
+  phoneNumber: "(270) 522-3404",
+  // Every tel: link to the practice on the live site dials this number (call tracking).
+  callTrackingNumber: "+12705127839",
+  // Shown on the site (live General Information Request page). The Webflow
+  // Practice Information record holds the doctor's Gmail, which also gets
+  // every form submission (user instruction, 2026-11-17).
+  email: "treatyourpet@triggcountyvet.com",
+  formRecipients: ["treatyourpet@triggcountyvet.com", "shaina.hart92@gmail.com"],
+  address: "81 Roger Thomas Road",
+  addressLine2: "Cadiz, KY 42211",
+  addressLocality: "Cadiz",
+  addressRegion: "KY",
+  postalCode: "42211",
+  addressLink: "https://maps.app.goo.gl/SJ3X8QH3fnKZyDq39",
+  mobileVet: false,
+  serviceAreaOfCoverage: "Trigg, Christian, Caldwell Counties",
+  // Live "Book Now" / "Book Your Appointment Today" buttons open the Vello (IDEXX) booking app.
+  bookingUrl: "https://app.vello.idexx.com/book/-aiEbRHmTxSGMG4n4GzZmw",
   bookingLabel: "Book Now",
-  cityState: "[City, ST]",
-  hours: "<p>Mon&ndash;Fri: 8am&ndash;6pm<br>Sat: 9am&ndash;1pm<br>Sun: Closed</p>",
-  // Exactly 160 characters — replace during client intake with real copy.
+  cityState: "Cadiz, KY",
+  hours: "<p>Monday and Thursday: 8am – 6pm<br>Tuesday, Wednesday and Friday: 8am – 5pm<br>Saturday and Sunday: Closed</p>",
+  afterHours:
+    "<p>Please note that while our front desk is open from 12:00 PM to 1:00 PM, our doctors and technicians are unavailable during this lunch hour.</p><p>For current clients and patients, we offer on-call emergency phone service and limited care outside of regular hours, available until 10:00 PM daily, and from 7:00 AM to 10:00 PM on weekends and holidays.</p>",
+  openingHoursSpecification: [
+    { dayOfWeek: ["Monday", "Thursday"], opens: "08:00", closes: "18:00" },
+    { dayOfWeek: ["Tuesday", "Wednesday", "Friday"], opens: "08:00", closes: "17:00" },
+  ],
+  mapEmbedLink:
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7418.387215399362!2d-87.7662383!3d36.8717638!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x887ac6c63f37a1b1%3A0x5b0516b75bcd53a8!2sTrigg%20County%20Veterinary%20Clinic!5e1!3m2!1sen!2sco!4v1776441012869!5m2!1sen!2sco",
+  // "How Did We Do?" popup links on the live site (Practice Information CMS).
+  googleReviewsLink:
+    "https://www.google.com/search?hl=en-CO&gl=co&q=Trigg+County+Veterinary+Clinic,+81+Roger+Thomas+Rd,+Cadiz,+KY+42211,+United+States&ludocid=6558673409110004648&lsig=AB86z5WRTKhPw4tz2EmdvpE8MO3K#lrd=0x887ac6c63f37a1b1:0x5b0516b75bcd53a8,3",
+  facebookReviewsLink: "https://www.facebook.com/profile.php?id=100057687008496&sk=reviews",
+  yelpReviewLink: "https://www.yelp.com/biz/trigg-county-veterinary-clinic-cadiz",
+  googleRating: 4.8, // live floating Google badge
+  // Google Place ID used by the live floating reviews badge (vetmarketing googlewidget API).
+  googleWidgetId: "ChIJsaE3P8bGeogRqFPNW7cWBVs",
   footerAbout:
-    "[Practice Name] provides compassionate, high-quality veterinary care for dogs, cats, and other companion animals throughout [City, ST] and the surrounding area.",
-  // Example values — replace during client intake. Kept non-empty (same
-  // reasoning as the other placeholder fields above) so ReputationWidget's
-  // "leave a public review" stage actually has links to render instead of
-  // silently filtering all three out.
-  googleReviewsLink: "https://g.page/r/example/review",
-  facebookReviewsLink: "https://www.facebook.com/example/reviews",
-  yelpReviewLink: "https://www.yelp.com/biz/example",
-  googleRating: 4.8, // example value — matches the real V2 export's placeholder rating
-  googleReviewCount: 120, // example value only, not sourced from anywhere real
-  url: "https://example.com", // REPLACE with the real domain before launch — see the field comment above
-  // Placeholder mark + wordmark (scripts/generate-logo-placeholders.mjs) —
-  // proves Header's crossfade renders end-to-end. REPLACE both with the
-  // client's real logo files before launch (same public/ paths, or update
-  // these to point at new ones).
-  logoWhite: "/logo-white.svg",
-  logoColor: "/logo-color.svg",
+    "Trigg County Veterinary Clinic proudly serves Trigg, Christian, Caldwell Counties with compassionate, high-quality care for the health and safety of your four-legged friends.",
+  url: "https://www.triggcountyvet.com",
+  logoWhite: "/images/site/white 2026, 04_34_05 p.m..png",
+  logoColor: "/images/site/logo trigg county.png",
 };

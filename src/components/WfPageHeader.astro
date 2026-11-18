@@ -1,0 +1,23 @@
+---
+// Inner-page banner — exact replica of the live V2.5 page header (.page-header):
+// title over the template cover photo and its overlay. The title slides up on
+// desktop (IX2 slideInBottom, 200ms delay, 20% offset, ≥992px). `titleClass` is
+// the h1's class as on each live template (static pages: "display-1
+// banner-title"; CMS item pages: none; blog posts: "display-1 blog-title").
+// `deco` adds the mobile hero decoration some templates carry. Extra header
+// content (the blog post's date line) goes in the default slot.
+interface Props {
+  title: string;
+  titleClass?: string;
+  deco?: boolean;
+}
+const { title, titleClass, deco = false } = Astro.props;
+---
+
+<div class="page-header">
+<div class="container w-container">
+<div data-ix="up" data-ix-delay="200" data-ix-offset="20" data-ix-min="992" class="page-header-content">
+<h1 class={titleClass}>{title}</h1><slot /></div></div>
+<div class="page-header-overlay"></div>
+<img src="/images/site/template-main-cover-image.jpg" loading="lazy" alt="" class="page-header-background-image" />
+{deco && <img src="/images/site/template-hero-image.svg" loading="lazy" width="300" height="56" alt="" class="hero-deco-mobile" />}</div>

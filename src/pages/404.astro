@@ -1,21 +1,23 @@
 ---
-// Gets a PageHeaderBanner like every other page (2026-09-08) — not just for
-// consistency, the sitewide header relies on a dark hero/banner behind it
-// to render its default transparent+white-text state legibly; a page with
-// no banner would show transparent-white nav text over a plain white body.
+// 404 — exact replica of the live Webflow "404" utility page (bare: no site
+// header/footer): logo, "404", the message, "Back To Home" and the dog
+// illustration. Cloudflare serves it for unknown URLs (wrangler.jsonc).
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
+import { getSiteInfo } from "../lib/data/site";
+
+const site = await getSiteInfo();
 ---
 
-<BaseLayout title="Page Not Found" noindex>
-  <PageHeaderBanner heading="404" />
-  <div class="not-found">
-    <p>Sorry, we couldn't find that page.</p>
-    <a href="/">Back to Home</a>
-  </div>
+<BaseLayout title="Not Found" titleTemplate="full" noindex bare breadcrumb={false}>
+<div class="_404">
+<div class="_404-logo">
+<div class="div-block-12">
+<img src={site.logoColor} loading="lazy" alt="" class="logo" /></div></div>
+<div class="container text-center w-container">
+<h1 class="_404-heading">404</h1>
+<div class="mt-1">Oops! The page your are looking for doesn&#x27;t exist.</div>
+<div class="cti-wrapper">
+<a href="/" class="button button-white w-button">Back To Home</a></div></div>
+<div class="_404-graphic">
+<img src="/images/site/gallery-dog.png" alt="" /></div></div>
 </BaseLayout>
-
-<style>
-  .not-found { max-width: 32rem; margin-inline: auto; padding: var(--space-2xl) var(--space-md); text-align: center; }
-  .not-found a { color: var(--main); font-weight: 600; }
-</style>

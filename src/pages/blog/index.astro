@@ -1,31 +1,48 @@
 ---
-// With no published posts yet (a new site before its first automated post),
-// the page shows a "coming soon" note instead of an empty grid.
+// /blog — exact replica of the live "Blog" page (Webflow, template V2.5): page
+// header + the Blogs collection list as on live — the 10 newest posts (the
+// list's item limit), 2 per page, paged with Webflow's own query parameter
+// (?3466fc2e_page=N, Previous / Next buttons). Every card is in the HTML; the
+// script below shows the requested page (without JS the first page shows).
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../../components/PageHeaderBanner.astro";
-import BlogGrid from "../../components/BlogGrid.astro";
+import WfPageHeader from "../../components/WfPageHeader.astro";
+import WfBlogCard from "../../components/WfBlogCard.astro";
 import { getAllPosts } from "../../lib/data/blog";
 
-const posts = await getAllPosts();
+const PER_PAGE = 2;
+const LIMIT = 10;
+const posts = (await getAllPosts()).slice(0, LIMIT);
+const pages = Math.ceil(posts.length / PER_PAGE);
 ---
 
-<BaseLayout title="Our Blog" description="News and articles from our practice.">
-  <PageHeaderBanner heading="Our Blog" />
-  <div class="page-section">
-    {posts.length > 0 ? (
-      <BlogGrid posts={posts} />
-    ) : (
-      <div class="blog-coming-soon">
-        <h2 class="blog-coming-soon__heading">New articles coming soon</h2>
-        <p class="blog-coming-soon__text">We're putting together pet care tips and news from our team. Check back soon.</p>
-      </div>
-    )}
-  </div>
+<BaseLayout title={"News | The Latest in Vet Care in Cadiz, KY | Trigg County Veterinary Clinic"} titleTemplate="full" description={"Stay Updated With The Latest News And Information In Veterinary Care In Cadiz, KY | Trigg County Veterinary Clinic. We Make Sure You're In The Know With Relevant And Informative Articles!"}>
+<WfPageHeader title="Blog" titleClass="display-1 banner-title" />
+<div class="general-section">
+<div class="container w-container">
+<div class="blog-posts w-dyn-list" data-blog-pages={pages} data-per-page={PER_PAGE}>
+<div role="list" class="grid-2 w-dyn-items">{posts.map((post, i) => <WfBlogCard post={post} hidden={i >= PER_PAGE} />)}</div>
+<div role="navigation" aria-label="List" class="w-pagination-wrapper mt-4">{pages > 1 && (
+<a href="?3466fc2e_page=2" aria-label="Next Page" class="w-pagination-next button button-color">
+<div class="w-inline-block">Next</div><svg class="w-pagination-next-icon" height="12px" width="12px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" transform="translate(0, 1)"><path fill="none" stroke="currentColor" fill-rule="evenodd" d="M4 2l4 4-4 4"></path></svg></a>)}</div></div></div></div>
 </BaseLayout>
 
-<style>
-  .page-section { max-width: var(--container-max); margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-  .blog-coming-soon { max-width: var(--container-max-narrow); margin-inline: auto; padding: var(--space-xl) var(--space-lg); text-align: center; background: var(--solid-bg); border-radius: var(--radius-lg); }
-  .blog-coming-soon__heading { margin: 0 0 var(--space-sm); color: var(--heading); font-family: var(--font-heading); }
-  .blog-coming-soon__text { margin: 0; color: var(--text-muted); }
-</style>
+<script>
+  // Webflow collection-list pagination (?3466fc2e_page=N). Past the last page
+  // live shows an empty list with only "Previous" (to the last page).
+  const list = document.querySelector<HTMLElement>("[data-blog-pages]");
+  if (list) {
+    const pages = Number(list.dataset.blogPages);
+    const per = Number(list.dataset.perPage);
+    const page = Math.max(1, parseInt(new URLSearchParams(location.search).get("3466fc2e_page") || "1", 10) || 1);
+    if (page > 1) {
+      list.querySelectorAll<HTMLElement>(".blog-posts-card").forEach((c, i) => (c.hidden = !(i >= (page - 1) * per && i < page * per)));
+      const prevIcon = '<svg class="w-pagination-previous-icon" height="12px" width="12px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" transform="translate(0, 1)"><path fill="none" stroke="currentColor" fill-rule="evenodd" d="M8 10L4 6l4-4"></path></svg>';
+      const nextIcon = '<svg class="w-pagination-next-icon" height="12px" width="12px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" transform="translate(0, 1)"><path fill="none" stroke="currentColor" fill-rule="evenodd" d="M4 2l4 4-4 4"></path></svg>';
+      const nav = list.querySelector<HTMLElement>(".w-pagination-wrapper")!;
+      const prev = Math.min(page - 1, pages);
+      nav.innerHTML =
+        `<a href="?3466fc2e_page=${prev}" aria-label="Previous Page" class="w-pagination-previous button button-color">${prevIcon}<div class="w-inline-block">Previous</div></a>` +
+        (page < pages ? `<a href="?3466fc2e_page=${page + 1}" aria-label="Next Page" class="w-pagination-next button button-color"><div class="w-inline-block">Next</div>${nextIcon}</a>` : "");
+    }
+  }
+</script>

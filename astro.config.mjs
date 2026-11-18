@@ -63,4 +63,21 @@ export default defineConfig({
   // sitemap() lists every route; singleSitemap turns that into /sitemap.xml,
   // which robots.txt (src/pages/robots.txt.ts) points to.
   integrations: [sitemap(), singleSitemap],
+  // Old triggcountyvet.com (Webflow) URLs that don't exist on this build.
+  // These emit meta-refresh pages; public/_redirects serves the same as real
+  // 301s on Cloudflare — keep the two in sync.
+  redirects: {
+    // Webflow's internal CMS item pages (Practice Information / Practice Social
+    // Links), published and listed in the live sitemap.
+    "/practice-information/trigg-county-veterinary-clinic": "/",
+    "/practice-social-links/facebook": "/",
+    "/practice-social-links/google": "/",
+    "/practice-social-links/instagram": "/",
+    // Pages Webflow published before and now has as drafts (404 on live).
+    "/contact-us": "/general-information-request",
+    "/appointment-request": "/general-information-request",
+    "/online-forms": "/general-information-request",
+    "/faq": "/",
+    "/community-pet-program-low-income": "/comunity-pet-program",
+  },
 });

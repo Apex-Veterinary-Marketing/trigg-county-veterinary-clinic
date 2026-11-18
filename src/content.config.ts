@@ -13,6 +13,7 @@ const doctors = defineCollection({
       secondaryImage: image().optional(),
       showOnHome: z.boolean().default(false),
       imageAltText: z.string().optional(),
+      order: z.number().optional(), // Webflow "Order" (sort key on the live site)
     }),
 });
 
@@ -25,6 +26,7 @@ const staff = defineCollection({
       image: image().optional(),
       bio: z.string().optional(), // rich text
       imageAltText: z.string().optional(),
+      order: z.number().optional(), // Webflow "Order" (sort key on the live site)
     }),
   // NOTE: Staff's real Webflow schema is a strict subset of Doctors' — no
   // bioShort, no secondaryImage, no showOnHome. Don't assume the two are
@@ -81,6 +83,7 @@ const services = defineCollection({
         )
         .default([]),
       manualSchema: z.string().optional(),
+      order: z.number().optional(), // Webflow item order (live service sidebar order)
     }),
 });
 
@@ -111,6 +114,8 @@ const blog = defineCollection({
       sources: z.array(z.object({ text: z.string(), url: z.string().url() })).default([]),
       featured: z.boolean().default(false),
       monthLabel: z.string().optional(), // legacy display override for the date
+      createdOn: z.coerce.date().optional(), // Webflow item creation time (live sort order)
+      publishedOn: z.coerce.date().optional(), // Webflow last-published time
     }),
 });
 
@@ -122,6 +127,8 @@ const testimonials = defineCollection({
       testimonial: z.string(),
       image: image().optional(), // usage optional — slider/card render fine without one
       imageAltText: z.string().optional(),
+      order: z.number().optional(), // live slider order
+      nameBold: z.boolean().default(true), // live slider shows the reviewer name in <strong> (one review does not)
     }),
 });
 
@@ -139,6 +146,8 @@ const socialLinks = defineCollection({
   schema: z.object({
     icon: z.enum(SOCIAL_ICON_KEYS),
     link: z.string(),
+    order: z.number().optional(), // Webflow item order (live list order)
+    glyph: z.string().optional(), // Webflow "Icon": the glyph in the site's Custom Icons (IcoMoon) font
   }),
 });
 

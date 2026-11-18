@@ -1,0 +1,21 @@
+---
+// "Do you need a pet check-up in {city}?" booking band — exact replica of the
+// live V2.5 "Emergency Section" component (#emergency-section). The heading is
+// bound to the Practice Information "City, ST" field on live (site.cityState
+// here); the button opens the booking app (site.bookingUrl), slides in from
+// the right (IX2 slideInRight, 10% offset) and lifts on hover.
+import { getSiteInfo } from "../lib/data/site";
+
+const site = await getSiteInfo();
+---
+
+<div id="emergency-section" class="cta-section overlay-image">
+<div class="container book-appointment w-container">
+<div class="w-layout-grid grid-9">
+<div class="div-block-5 w-node-_99e18f7c-8906-6acd-c56d-8fb277aa4fd8-77aa4fd5">
+<h4 class="section-title-top white"></h4>
+<div class="w-dyn-list">
+<div role="list" class="w-dyn-items">
+<div role="listitem" class="w-dyn-item">
+<div class="w-embed"><h4 class="section-title-top white">DO YOU NEED A PET CHECK-UP IN {site.cityState}?</h4></div></div></div></div></div>
+<div class="div-block-4"><a data-ix="right" data-ix-offset="10" data-lift href={site.bookingUrl} target="_blank" class="button emergency-button w-button">Book Your Appointment Today</a></div></div></div></div>

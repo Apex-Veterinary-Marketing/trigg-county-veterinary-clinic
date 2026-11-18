@@ -20,7 +20,8 @@ export function isPublished(post: CollectionEntry<"blog">, now = new Date()) {
 
 export async function getAllPosts() {
   const posts = await getCollection("blog", (post) => showScheduled || isPublished(post));
-  return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  // Live order: newest first (Webflow "Created On"; same-day posts by creation time).
+  return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || (b.data.createdOn?.valueOf() ?? 0) - (a.data.createdOn?.valueOf() ?? 0));
 }
 export async function getPostBySlug(slug: string) {
   const post = await getEntry("blog", slug);

@@ -7,30 +7,21 @@ import SeoHead from "../components/SeoHead.astro";
 import SchemaGraph from "../components/SchemaGraph.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import MobileCallbar from "../components/MobileCallbar.astro";
-import Modal from "../components/Modal.astro";
-import GravityFormEmbed from "../components/GravityFormEmbed.astro";
-import ReputationWidget from "../components/ReputationWidget.astro";
-import AccessibilityWidget from "../components/AccessibilityWidget.astro";
+import NavRuntime from "../components/NavRuntime.astro";
+import WebflowInteractions from "../components/WebflowInteractions.astro";
+
 import MotionLayer from "../components/MotionLayer.astro";
 import { getSiteSchemaNodes, buildBreadcrumb, normalizeIds } from "../lib/schema/organization";
 import { getImage } from "astro:assets";
 import { getSiteInfo } from "../lib/data/site";
 import tokensRaw from "../styles/tokens.css?raw";
 import "../styles/tokens.css";
-import "../styles/icon-font.css";
 import "../styles/fonts.css";
+import "../styles/site.css"; // Webflow-replica site stylesheet (after tokens/fonts)
 import type { ImageMetadata } from "astro";
 
-// Preload the two highest-impact font FILES (not just the stylesheet) for
-// the current typeface — the body-text weight (400) and the weight
-// headings/buttons actually render at (700: no component sets heading
-// font-weight explicitly, so h1-h6 use the browser's own default bold).
-// `?url` resolves to the real hashed build output path. Swapping the
-// typeface in styles/fonts.css? Update these two paths to match (or drop
-// the preload if the new choice doesn't warrant it) — see that file.
-import interLatin400 from "@fontsource/inter/files/inter-latin-400-normal.woff2?url";
-import interLatin700 from "@fontsource/inter/files/inter-latin-700-normal.woff2?url";
+// Preload the body-text face (Montserrat 400, latin) — see styles/fonts.css.
+import montserratLatin400 from "@fontsource/montserrat/files/montserrat-latin-400-normal.woff2?url";
 
 export interface Props {
   title: string; // page-specific title segment (e.g. "Contact Us") unless titleTemplate="full"
@@ -49,9 +40,19 @@ export interface Props {
   webPage?: Record<string, any>;
   /** Breadcrumb label for this page (defaults to `title`); false = no breadcrumb. */
   breadcrumb?: string | false;
+  /** false = don't load the UserWay accessibility widget. */
+  accessibilityWidget?: boolean;
+  /** Class on <body>, as on the live page. */
+  bodyClass?: string;
+  /** false = no site footer. */
+  footer?: boolean;
+  /** Class on the <main> wrapper (live: <div class="content">). */
+  contentClass?: string;
+  /** true = no header/footer/callbar (bare utility pages). */
+  bare?: boolean;
 }
 
-const { title, description, canonical, ogImage, ogImageAlt, ogType, titleTemplate = "page", noindex, schemaGraph, webPage, breadcrumb } = Astro.props;
+const { title, description, canonical, ogImage, ogImageAlt, ogType, titleTemplate = "page", noindex, schemaGraph, webPage, breadcrumb, accessibilityWidget = true, bare = false, contentClass = "content", footer = true, bodyClass } = Astro.props;
 const site = await getSiteInfo();
 
 // Title: see the Props doc comment above for the two modes.
@@ -131,8 +132,18 @@ const graph = normalizeIds(
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preload" href={interLatin400} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={interLatin700} as="font" type="font/woff2" crossorigin />
+    <!-- Webflow framework CSS (normalize + .w-* widgets), vendor file served as-is;
+         must load before site.css, which Astro injects later in <head>. -->
+    <link rel="stylesheet" href="/css/webflow.css" />
+    <script is:inline>!function(o,c){var n=c.documentElement,t=" w-mod-";n.className+=t+"js",("ontouchstart"in o||o.DocumentTouch&&c instanceof DocumentTouch)&&(n.className+=t+"touch")}(window,document);</script>
+    <!-- Google Tag Manager -->
+    <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-W326PHX8');</script>
+    <!-- End Google Tag Manager -->
+    <link rel="preload" href={montserratLatin400} as="font" type="font/woff2" crossorigin />
     <SeoHead
       title={finalTitle}
       description={finalDescription}
@@ -148,43 +159,41 @@ const graph = normalizeIds(
     <SchemaGraph graph={graph} />
     <MotionLayer />
   </head>
-  <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
-    <Header />
-    <main id="main-content">
-      <slot />
-    </main>
-    <Footer />
-    <MobileCallbar />
-
-    <Modal id="contact-modal">
-      <GravityFormEmbed formId="contact" context="modal" heading="Contact Us" />
-    </Modal>
-    <ReputationWidget />
-    <AccessibilityWidget />
+  <body class={bodyClass}>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W326PHX8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    {bare ? (
+      <main id="main-content"><slot /></main>
+    ) : (
+      <>
+        <a class="skip-link" href="#main-content">Skip to content</a>
+        {Astro.slots.has("header") ? <slot name="header" /> : <Header />}
+        <main id="main-content" class={contentClass}>
+          <slot />
+        </main>
+        <slot name="after-content" />
+        {footer && <Footer />}
+        <slot name="after-footer" />
+      </>
+    )}
+    <NavRuntime />
+    <WebflowInteractions />
+    {accessibilityWidget && (
+      <>
+        {/* UserWay accessibility widget, configured exactly like the live site (agency account). */}
+        <script is:inline>var _userway_config = { position: "1", size: "small", mobile: true, account: "E6izlREqK3" };</script>
+        <script is:inline src="https://cdn.userway.org/widget.js"></script>
+      </>
+    )}
 
     <style is:global>
-      :root { box-sizing: border-box; }
-      *, *::before, *::after { box-sizing: inherit; }
-      body { margin: 0; font-family: var(--font-body); color: var(--text); line-height: 1.5; }
-      img { max-width: 100%; height: auto; display: block; }
-      /* Base typography + focus — token-driven so re-skinning never touches components.
-         :where() keeps specificity at zero so any component rule still wins. Sections on
-         dark backgrounds (Hero, PageHeaderBanner, CtaBand) set color: inherit on their
-         headings; a new dark section must do the same. */
-      :where(h1, h2, h3, h4, h5, h6) { color: var(--heading); font-family: var(--font-heading); }
-      :where(a) { color: var(--main); }
-      :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-      /* No top padding here (2026-09-08) — the header is fixed+transparent
-         by default (see Header.astro), so Hero/PageHeaderBanner need to
-         render full-bleed behind it, not pushed below it. Each of those
-         self-manages a top padding of var(--header-height) internally so
-         their own content still clears the header while their background
-         extends up to the viewport edge. Every page opens with one of the
-         two (404 included) — a page that didn't would render its content
-         under the fixed header. */
-      main { padding-block-start: 0; padding-block-end: 0; }
-      @media (max-width: 900px) { main { padding-block-end: var(--callbar-height); } }
+      /* Base element styles come from the Webflow replica (public/css/webflow.css +
+         styles/site.css) — no skeleton resets here, so the pages render exactly
+         like the live site. Only the accessibility helpers below are added. */
+      /* Keyboard focus ring (the live --main-dark). */
+      :focus-visible { outline: 2px solid var(--main-dark); outline-offset: 2px; }
+      main { display: block; }
       body.has-open-modal { overflow: hidden; }
 
       .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

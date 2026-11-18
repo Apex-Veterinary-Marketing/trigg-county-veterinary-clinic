@@ -1,0 +1,27 @@
+---
+// One blog post card — exact replica of the live V2.5 blog collection item
+// (/blog list, "Our Latest Stories" on posts, blog category pages). `current`
+// marks the post being viewed (Webflow's w--current). `hidden` starts the card
+// hidden (the /blog list's client-side pagination shows it on its page).
+import type { CollectionEntry } from "astro:content";
+import { postHref } from "../lib/data/blog";
+import { webflowDate } from "../lib/utils/webflowDate";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  current?: boolean;
+  hidden?: boolean;
+}
+const { post, current = false, hidden = false } = Astro.props;
+const p = post.data;
+---
+
+<div role="listitem" class="blog-posts-card w-dyn-item" hidden={hidden}>
+<a href={postHref(post)} aria-current={current ? "page" : undefined} class:list={["blog-post-wrapper w-inline-block", current && "w--current"]}>
+{p.postThumbnail && <img src={p.postThumbnail.src} loading="lazy" alt={p.thumbnailAlt || ""} class="blog-post-image" />}
+<div class="card-content">
+<div class="blog-post-date">{p.monthLabel || webflowDate(p.pubDate)}</div>
+<h2 class="blog-post-title">{p.name}</h2>
+<p>{p.postSummary}</p>
+<div class="read-more-wrap">
+<div class="read-more-link">Read More →</div></div></div></a></div>

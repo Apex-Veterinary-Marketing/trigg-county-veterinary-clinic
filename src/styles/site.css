@@ -1,0 +1,142 @@
+/*
+ * TRIGG COUNTY VETERINARY CLINIC — site stylesheet (Webflow replica).
+ *
+ * This site is an exact replica of the client's live Webflow build
+ * (triggcountyvet.com, Webflow site 69e26169778af34dad39563b, agency template
+ * V2.5). site-webflow.css is that site's own stylesheet converted to the token
+ * contract:
+ *   - every color is a token (Tier 1 = the live "Base" variable collection,
+ *     other literals = the --wf-* replica tokens in tokens.css)
+ *   - Webflow's #w-node-* grid-placement ids became .w-node-* classes
+ *   - images are self-hosted under /images/site/
+ * Webflow's framework CSS (normalize + .w-* widgets) is vendor code and is
+ * served unchanged from public/css/webflow.css.
+ *
+ * Class names match the Webflow Designer 1:1. Below the import: the live site's
+ * Project Settings → Custom Code and replica-only runtime states.
+ */
+@import "./site-webflow.css";
+
+/* ---------------------------------------------------------------------------
+ * Site-wide custom code (Webflow: Project Settings → Custom Code)
+ * ------------------------------------------------------------------------ */
+html {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+/* HEADER MOBILE CALL BUTTON FIX */
+.nav-call-desktop .button {
+  padding: 0.5em 0;
+  font-size: 1.125em;
+}
+.nav-actions-contact-mobile .button {
+  padding: 1em 1em;
+  font-size: 0.9em;
+}
+
+/* Custom bullets (paw prints) in rich text */
+.services-content-rt ul,
+.content-rt ul {
+  padding-left: 0.5em;
+  list-style: none;
+}
+.services-content-rt ul li,
+.content-rt ul li {
+  position: relative;
+  padding-left: 2em;
+  list-style: none;
+  vertical-align: top;
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+.services-content-rt ul li::before,
+.content-rt ul li::before {
+  content: url("/images/site/template-bullet-paw.svg");
+  position: absolute;
+  top: -0.375em;
+  bottom: auto;
+  left: 0;
+  right: auto;
+  font-weight: bold;
+  font-size: 2em;
+  width: 0.6em;
+}
+.services-content-rt ul li:nth-child(odd)::before,
+.content-rt ul li:nth-child(odd)::before {
+  content: url("/images/site/template-bullet-paw2.svg");
+}
+
+/* Header icons take the text color (live page embed custom code). */
+.header-icon {
+  fill: currentColor;
+}
+
+/* UserWay accessibility button position (live page custom code). */
+body .uwy.userway_p1 .userway_buttons_wrapper {
+  top: auto !important;
+  right: auto !important;
+  left: 4.5em !important;
+  bottom: 1.25em !important;
+}
+@media only screen and (min-width: 200px) and (max-width: 1080px) {
+  body .uwy.userway_p1 .userway_buttons_wrapper {
+    top: auto !important;
+    right: -2em !important;
+    left: auto !important;
+    bottom: 18px !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Header scroll states — live IX2 "Header Menu Animation" (≥992px) and
+ * "Header Menu Animation Mobile" (<992px), page-scroll driven: between 0% and
+ * 2% of the page's scroll the header goes from transparent with white text and
+ * the white logo to a white bar with dark text and the color logo.
+ * NavRuntime.astro sets --hdr-t (0 → 1) on <html>; IX2 writes these as inline
+ * styles on live, hence !important (they beat hover/current states there too).
+ * ------------------------------------------------------------------------ */
+:root {
+  --hdr-t: 0;
+}
+.header .navbar {
+  background-color: color-mix(in srgb, transparent, var(--white) calc(var(--hdr-t) * 100%)) !important;
+}
+.header .logo-white {
+  opacity: calc(1 - var(--hdr-t)) !important;
+}
+.header .practice-info-navbar {
+  color: color-mix(in srgb, var(--white), var(--text) calc(var(--hdr-t) * 100%)) !important;
+}
+.header .line-animation-navbar {
+  background-color: color-mix(in srgb, var(--white), var(--wf-nav-line-scrolled) calc(var(--hdr-t) * 100%)) !important;
+}
+@media screen and (min-width: 992px) {
+  .header .logo {
+    opacity: var(--hdr-t) !important;
+  }
+  .header .header-icon,
+  .header .nav-link {
+    color: color-mix(in srgb, var(--white), var(--text) calc(var(--hdr-t) * 100%)) !important;
+  }
+  .header .nav-actions-top {
+    border-color: color-mix(in srgb, var(--white), var(--text) calc(var(--hdr-t) * 100%)) !important;
+  }
+}
+@media screen and (max-width: 991px) {
+  .header .header-icon.phone-icon,
+  .header .new-icon {
+    color: color-mix(in srgb, var(--white), var(--main-dark) calc(var(--hdr-t) * 100%)) !important;
+  }
+  .header .nav-link {
+    color: color-mix(in srgb, var(--text), var(--main-dark) calc(var(--hdr-t) * 100%)) !important;
+  }
+  .header .nav-actions-top {
+    border-color: color-mix(in srgb, var(--white), var(--main-dark) calc(var(--hdr-t) * 100%)) !important;
+  }
+}
+
+/* /blog client-side pagination: cards of other pages stay hidden even under
+   the live hover rule (.blog-posts-card:hover { display: block }). */
+.blog-posts-card[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,172 @@
+---
+// Runtime for every Webflow navbar on the page ([data-header]): replaces
+// webflow.js / IX2 for
+//   - "w-nav": collapses into the menu button at ≤991px (data-collapse="medium");
+//     the menu slides down inside .w-nav-overlay (400ms ease)
+//   - dropdowns (also nested) open on click (data-hover="false"); clicking
+//     outside or Escape closes them
+//   - w--current on links to the current page
+//   - IX2 "Header Menu Animation": --hdr-t on <html> follows the page scroll
+//     progress from 0% to 2% (styles/site.css maps it to the header colors)
+//   - IX2 "Hide Dropdown 2 Load": the nested Services dropdowns start hidden
+---
+
+<script>
+  // Header scroll state (IX2 continuous PAGE_SCROLL action, keyframes 0% → 2%).
+  {
+    const root = document.documentElement;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const max = root.scrollHeight - innerHeight;
+      const p = max > 0 ? (scrollY / max) * 100 : 0;
+      root.style.setProperty("--hdr-t", String(Math.min(1, Math.max(0, p / 2))));
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    addEventListener("load", update);
+    update();
+  }
+  // Current-page links (webflow.js adds w--current at runtime).
+  {
+    const trim = (p: string) => (p.endsWith("/") && p.length > 1 ? p.slice(0, -1) : p);
+    const here = trim(location.pathname);
+    document.querySelectorAll<HTMLAnchorElement>(".navbar a[href], .footer a[href]").forEach((a) => {
+      const href = a.getAttribute("href")!;
+      if (href.startsWith("/") && trim(href) === here) {
+        a.classList.add("w--current");
+        a.setAttribute("aria-current", "page");
+      }
+    });
+  }
+  document.querySelectorAll<HTMLElement>("[data-header]").forEach((header) => {
+    // Dropdowns (click to toggle, data-hover="false"). Nested dropdowns stay open
+    // while a child is open; opening one closes every dropdown not containing it.
+    const dropdowns = [...header.querySelectorAll<HTMLElement>(".w-dropdown")];
+    const setOpen = (dd: HTMLElement, open: boolean) => {
+      const toggle = dd.querySelector<HTMLElement>(":scope > .w-dropdown-toggle");
+      toggle?.classList.toggle("w--open", open);
+      toggle?.setAttribute("aria-expanded", String(open));
+      dd.querySelector(":scope > .w-dropdown-list")?.classList.toggle("w--open", open);
+      dd.style.zIndex = open ? "901" : "";
+    };
+    const closeAll = (keep?: Element) => dropdowns.forEach((dd) => { if (!keep || !dd.contains(keep)) setOpen(dd, false); });
+    dropdowns.forEach((dd) => {
+      // Some hidden (.hide) dropdowns on the live navbar have no toggle at all.
+      const toggle = dd.querySelector<HTMLElement>(":scope > .w-dropdown-toggle");
+      if (!toggle) return;
+      const flip = () => {
+        const open = !toggle.classList.contains("w--open");
+        closeAll(dd);
+        setOpen(dd, open);
+        if (!open) dd.querySelectorAll<HTMLElement>(".w-dropdown").forEach((c) => setOpen(c, false));
+      };
+      toggle.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
+      toggle.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    });
+    document.addEventListener("click", (e) => { if (!header.contains(e.target as Node)) closeAll(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+
+    // Mobile menu (webflow.js w-nav): the menu moves into .w-nav-overlay and
+    // slides down from under the bar (400ms ease).
+    const btn = header.querySelector<HTMLElement>("[data-nav-button]");
+    const menu = header.querySelector<HTMLElement>("[data-nav-menu]");
+    const overlay = header.querySelector<HTMLElement>("[data-nav-overlay]");
+    if (btn && menu && overlay) {
+    const home = menu.parentElement!;
+    const anchor = menu.nextElementSibling;
+    const navClasses = (on: boolean) => {
+      menu.querySelectorAll(".w-nav-link").forEach((l) => l.classList.toggle("w--nav-link-open", on));
+      menu.querySelectorAll(".w-dropdown").forEach((d) => d.classList.toggle("w--nav-dropdown-open", on));
+      menu.querySelectorAll(".w-dropdown > .w-dropdown-toggle").forEach((d) => d.classList.toggle("w--nav-dropdown-toggle-open", on));
+      menu.querySelectorAll(".w-dropdown > .w-dropdown-list").forEach((d) => d.classList.toggle("w--nav-dropdown-list-open", on));
+    };
+    const setMenu = (open: boolean) => {
+      btn.classList.toggle("w--open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        overlay.appendChild(menu);
+        menu.setAttribute("data-nav-menu-open", "");
+        navClasses(true);
+        overlay.style.display = "block";
+        overlay.style.height = document.documentElement.scrollHeight - header.offsetHeight + "px"; // webflow.js: page height below the bar
+        menu.style.transition = "none";
+        menu.style.transform = `translateY(-${menu.offsetHeight}px)`;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          menu.style.transition = "transform var(--motion-duration-nav) var(--motion-ease-webflow)";
+          menu.style.transform = "translateY(0)";
+        }));
+      } else {
+        closeAll();
+        menu.removeAttribute("data-nav-menu-open");
+        menu.style.transform = "";
+        menu.style.transition = "";
+        navClasses(false);
+        home.insertBefore(menu, anchor);
+        overlay.style.display = "";
+        overlay.style.height = "";
+      }
+    };
+    btn.addEventListener("click", () => setMenu(!btn.classList.contains("w--open")));
+    btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setMenu(!btn.classList.contains("w--open")); } });
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) setMenu(false); });
+    matchMedia("(min-width: 992px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
+    }
+
+    // IX2 "Hide Dropdown 2 Load" + "Show Dropdown List 2" / "Hide Dropdown 2":
+    // the nested Services lists (Dental Care, Surgery) start hidden; each
+    // toggle's clicks alternate showing / hiding its list.
+    const lists2 = [...header.querySelectorAll<HTMLElement>(".dropdown-list-2")];
+    lists2.forEach((l) => (l.style.display = "none"));
+    header.querySelectorAll<HTMLElement>(".dropdown-l2-link").forEach((t) => {
+      let n = 0;
+      t.addEventListener("click", () => {
+        const list = t.parentElement?.querySelector<HTMLElement>(":scope > .dropdown-list-2");
+        if (list) list.style.display = n++ % 2 === 0 ? "block" : "none";
+      });
+    });
+
+    // IX2 "Line Animation Header Hover" / "Hover Out" (desktop, ≥992px): hovering
+    // a menu item grows its underline (0 → 100%, 400ms) and fades its dropdown in
+    // (display block, 12px → 1px, opacity 0 → 1, 500ms); leaving shrinks the line
+    // (500ms) and hides the dropdown and the nested lists at once.
+    const desktop = matchMedia("(min-width: 992px)");
+    const blocks = [...header.querySelectorAll<HTMLElement>(".line-animation-block")];
+    const parts = (b: HTMLElement) => ({ line: b.querySelector<HTMLElement>(".line-animation-navbar"), list: b.querySelector<HTMLElement>(".dropdown-list") });
+    const rest = (b: HTMLElement) => {
+      const { line, list } = parts(b);
+      if (line) line.style.width = "0%";
+      if (list) Object.assign(list.style, { display: "none", opacity: "0", transform: "translate3d(0, 12px, 0)" });
+    };
+    const clear = (b: HTMLElement) => {
+      const { line, list } = parts(b);
+      line?.removeAttribute("style");
+      list?.removeAttribute("style");
+    };
+    const setup = () => blocks.forEach((b) => (desktop.matches ? rest(b) : clear(b)));
+    setup();
+    desktop.addEventListener("change", setup);
+    blocks.forEach((b) => {
+      const { line, list } = parts(b);
+      b.addEventListener("mouseenter", () => {
+        if (!desktop.matches) return;
+        if (line) { line.style.transition = "width var(--motion-duration-nav) var(--motion-ease-webflow)"; line.style.width = "100%"; }
+        if (list) {
+          list.style.transition = "none";
+          list.style.display = "block";
+          void list.offsetWidth;
+          list.style.transition = "opacity var(--motion-duration-slide) var(--motion-ease-webflow), transform var(--motion-duration-slide) var(--motion-ease-webflow)";
+          list.style.opacity = "1";
+          list.style.transform = "translate3d(0, 1px, 0)";
+        }
+      });
+      b.addEventListener("mouseleave", () => {
+        if (!desktop.matches) return;
+        if (line) { line.style.transition = "width var(--motion-duration-slide) var(--motion-ease-webflow)"; line.style.width = "0%"; }
+        if (list) Object.assign(list.style, { transition: "none", display: "none", opacity: "0", transform: "translate3d(0, 12px, 0)" });
+        lists2.forEach((l) => (l.style.display = "none"));
+      });
+    });
+  });
+</script>

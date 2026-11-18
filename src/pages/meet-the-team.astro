@@ -1,79 +1,68 @@
 ---
-// Meet the Team. Section order set 2026-09-08 by direct instruction:
-// header banner, doctors grid, about-the-clinic (mission/vision/approach-
-// shaped blurbs, deliberately not labeled with those words), about-the-
-// team paragraph, staff grid. The three-blurb grid is page-specific markup
-// (not promoted to a shared component) since it's the only page that needs
-// it right now — revisit if another page wants the same pattern.
+// /meet-the-team — exact replica of the live "Meet The Team" page (Webflow,
+// template V2.5): page header, the doctors (Doctors collection, Webflow
+// "Order"; secondary photo, main photo as fallback; full bio), the static
+// "About Us" cards, "About The Team" with the staff grid (Staff Members,
+// Webflow "Order") and the check-up booking band.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
-import DoctorGrid from "../components/DoctorGrid.astro";
-import StaffGrid from "../components/StaffGrid.astro";
+import WfPageHeader from "../components/WfPageHeader.astro";
+import WfEmergencySection from "../components/WfEmergencySection.astro";
 import { getAllDoctors } from "../lib/data/doctors";
 import { getAllStaff } from "../lib/data/staff";
-import bannerGeneric from "../assets/banner-generic.png";
 
 const doctors = await getAllDoctors();
 const staff = await getAllStaff();
-
-const clinicBlurbs = [
-  {
-    heading: "What We Stand For",
-    body: "A short paragraph on why the practice exists and what it's ultimately here to do for pets and their people goes here — replace with real client copy.",
-  },
-  {
-    heading: "Where We're Headed",
-    body: "A short paragraph on what the practice is working toward — the kind of care it wants to keep building toward over time — goes here.",
-  },
-  {
-    heading: "How We Care For Your Pet",
-    body: "A short paragraph on the practice's day-to-day philosophy of care — how appointments feel, what pet owners can expect — goes here.",
-  },
-];
 ---
 
-<BaseLayout title="Meet the Team" description="Meet our doctors and staff.">
-  <PageHeaderBanner heading="Meet the Team" image={bannerGeneric} />
-
-  {doctors.length > 0 && (
-    <section class="page-section">
-      <h2>Our Doctors</h2>
-      <DoctorGrid doctors={doctors} />
-    </section>
-  )}
-
-  <section class="page-section about-clinic">
-    <h2>About Our Practice</h2>
-    <div class="about-clinic__grid">
-      {clinicBlurbs.map((blurb) => (
-        <div class="about-clinic__item">
-          <h3>{blurb.heading}</h3>
-          <p>{blurb.body}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <section class="page-section about-staff">
-    <h2>About Our Team</h2>
-    <p class="about-staff__body">A paragraph describing the team as a whole goes here — replace with real client copy about the people behind the practice, their experience, and what pet owners can expect when they meet them.</p>
-  </section>
-
-  {staff.length > 0 && (
-    <section class="page-section">
-      <h2>Our Staff</h2>
-      <StaffGrid staff={staff} />
-    </section>
-  )}
+<BaseLayout title={"Meet Our Doctor | Shaina Hart, DVM | Trigg County Veterinary Clinic"} titleTemplate="full" description={"We Are A Highly-rated, experienced, Team! Our Staff Treats Your Pet Like One Of Their Own. Call Us Today & Schedule Your Appointment."} webPage={{ "@type": "AboutPage" }}>
+<WfPageHeader title="OUR TEAM" titleClass="display-1 banner-title" />
+<div class="general-section no-margin new-padding">
+<div class="container doctors-section w-container">
+<div class="w-dyn-list">
+<div role="list" class="w-dyn-items">{doctors.map((d) => {
+const photo = d.data.secondaryImage || d.data.mainImage;
+return (
+<div data-ix="up" data-ix-delay="200" data-ix-offset="20" data-ix-min="992" role="listitem" class="doctors-flex w-dyn-item">
+<div data-ix="left" data-ix-delay="300" data-ix-offset="20" class="doctor-box-image-wrapper meet-the-doctor">
+{photo && <img alt={d.data.imageAltText || "Doctor's Headshot"} loading="lazy" src={photo.src} class="image-fluid rounded-corners" />}</div>
+<div data-ix="up" class="doctor-box-content">
+<div class="doctor-box-heading-wrapper">
+<div class="pre-heading">Meet</div>
+<h2 class="heading-40 doctors-bio">{d.data.name}</h2>
+<div class="content-rt doctors-bio w-richtext" set:html={d.data.bio}></div></div></div></div>);
+})}</div></div></div></div>
+<div class="general-section no-margin gray-bg about-us-container">
+<div class="container doctors-section w-container">
+<div data-line-hover="" class="text-center margin-50">
+<h4 class="section-title-top">About Us</h4>
+<h2 id="meet-practice" class="section-title">What is Trigg County Veterinary Clinic</h2>
+<div class="section-line-animation-div">
+<div style="width:20%" class="color-line"></div></div></div>
+<div data-ix="up" data-ix-offset="20" class="w-layout-grid grid-11">
+<div class="about-us dark-color w-node-e7ff1330-bf5a-00a5-fec0-42108266b94e-ad39561b">
+<p id="meet-mission" class="paragraph white about-the-practice">Our all female doctors and staff work together as one team to provide collaborative, transparent, and seamless medical care for every pet who walks through our doors.</p></div>
+<div class="about-us light-color w-node-_1d92ddff-de31-2bcf-4773-113d0d2075c7-ad39561b">
+<p id="meet-vision" class="paragraph white about-the-practice">We aspire to be Trigg County&#x27;s most trusted veterinary home — delivering compassionate, high-quality medicine in a warm, modern clinic setting where every pet owner feels welcomed, informed, and supported.</p></div>
+<div class="about-us main-color w-node-_5a4afc69-846b-95b9-3beb-97aee00dba99-ad39561b">
+<p id="meet-values" class="paragraph white about-the-practice">We&#x27;re committed to gold-standard care, including ultrasound and anesthesia monitoring, while staying transparent and flexible about costs so families can make the best decisions for their pets. We adapt to your needs and treat every pet like one of our own.</p></div></div></div></div>
+<div class="general-section no-margin new-padding dark-color-bg">
+<div class="container meet-the-team-stafff w-container">
+<div class="text-center margin-15">
+<h4 class="section-title-top white">EXCEPTIONAL CARE &amp; SERVICE</h4>
+<h2 class="section-title white">ABOUT THE TEAM</h2>
+<div class="section-line-animation-div">
+<div class="color-line white"></div></div></div>
+<div class="center-content">
+<p id="about-team" class="about-the-team-paragraph">At Trigg County Veterinary Clinic, we are committed to delivering top-notch veterinary care for your beloved pets. Our compassionate team is always eager to assist with any questions or concerns you may have, and we genuinely enjoy connecting with our clients to make you and your furry companions feel at ease. From our front desk staff to our experienced veterinarians and dedicated support staff, we work in harmony to provide exceptional service at every stage of your pet&#x27;s healthcare journey.</p>
+<div class="w-dyn-list">
+<div role="list" class="staff-members-grid w-dyn-items">{staff.map((s) => (
+<div role="listitem" class="w-dyn-item">
+<div class="staff-member-block">
+{s.data.image && <img alt={s.data.imageAltText || ""} loading="lazy" src={s.data.image.src} class="image-5" />}
+<h3 class="staff-name">{s.data.name}</h3>
+<div class="section-line-animation-team-div">
+<div class="color-line-services"></div></div>
+<div class="staff-position">{s.data.position}</div>
+<div class="w-richtext" set:html={s.data.bio}></div></div></div>))}</div></div></div></div></div>
+<WfEmergencySection slot="after-content" />
 </BaseLayout>
-
-<style>
-  .page-section { max-width: var(--container-max); margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-  .page-section + .page-section { padding-block-start: 0; }
-
-  .about-clinic__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-lg); margin-block-start: var(--space-lg); }
-  .about-clinic__item h3 { margin: 0 0 var(--space-xs); font-size: var(--font-size-md); color: var(--main); }
-  .about-clinic__item p { margin: 0; color: var(--text-muted); }
-
-  .about-staff__body { max-width: 48rem; }
-</style>

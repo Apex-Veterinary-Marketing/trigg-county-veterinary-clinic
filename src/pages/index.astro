@@ -1,99 +1,131 @@
 ---
-// Homepage. Not grounded in a staged real-markup reference (the V2
-// homepage export wasn't part of the files read for this build) — section
-// choice/order is a reasonable generic default (Hero → About Us → featured
-// services → Why Choose Us → testimonials → CTA → location), easy to
-// reorder per client. About Us added 2026-09-08, directly beneath Hero
-// per direct instruction. ReviewsBand no longer lives here — it's mounted
-// site-wide via Footer.astro (also 2026-09-08). Testimonials are
-// CMS-powered (testimonials collection, also 2026-09-08) rather than a
-// hardcoded prop array. See Skeleton-Build-Spec.md §5/§6.
+// Homepage — exact replica of the live triggcountyvet.com homepage (Webflow,
+// agency template V2.5), ported by scripts/webflow-replica/gen-page.mjs and
+// hand-finished. Section order and markup follow the live page 1:1 (class names
+// are the Webflow ones; styles in src/styles/site-webflow.css):
+//   hero video → photo collage → "Expert veterinary care" intro → doctors (CMS,
+//   show-on-home, Webflow order) → 3 featured services (hand-built on live) →
+//   hidden Community Pet Program band → check-up CTA band → reviews slider
+//   (testimonials collection; hand-built slides on live).
+// The collage photos are Webflow lightbox links with no images attached (they
+// zoom on hover; clicking does nothing), exactly as on live.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/Hero.astro";
-import Section from "../components/Section.astro";
-import ServiceGrid from "../components/ServiceGrid.astro";
-import FeatureSplit from "../components/FeatureSplit.astro";
-import TestimonialSlider from "../components/TestimonialSlider.astro";
-import CtaBand from "../components/CtaBand.astro";
-import LocationSection from "../components/LocationSection.astro";
-import BeforeYourVisit from "../components/BeforeYourVisit.astro";
-import { getFeaturedServices } from "../lib/data/services";
+import WfEmergencySection from "../components/WfEmergencySection.astro";
 import { getSiteInfo } from "../lib/data/site";
+import { getHomeDoctors } from "../lib/data/doctors";
 import { getAllTestimonials } from "../lib/data/testimonials";
-import { visitTips } from "../data/visit-tips";
-import bannerGeneric from "../assets/banner-generic.png";
 
 const site = await getSiteInfo();
-const featuredServices = await getFeaturedServices();
+const doctors = await getHomeDoctors();
 const testimonials = await getAllTestimonials();
 ---
 
-<BaseLayout title={`${site.practiceName} | Veterinary Care`} titleTemplate="full" description={`Compassionate veterinary care from ${site.practiceName}.`}>
-  <Hero
-    eyebrow="Welcome to"
-    heading={site.practiceName}
-    subheading="Compassionate, comprehensive care for every stage of your pet's life."
-    ctaText={site.bookingLabel || "Book Now"}
-    ctaHref={site.bookingUrl || "/contact-us"}
-    secondaryCtaText="Our Services"
-    secondaryCtaHref="/services"
-    image={bannerGeneric}
-  />
-
-  <div data-reveal>
-    <FeatureSplit heading="About Us" ctaText="Meet the Team" ctaHref="/meet-the-team">
-      <p>A short introduction to the practice goes here — replace with real client copy about who you are, how long you've served the area, and what pet owners can expect.</p>
-    </FeatureSplit>
-  </div>
-
-  {featuredServices.length > 0 && (
-    <div data-reveal>
-      <Section tone="soft">
-        <h2 class="home-heading">Our Services</h2>
-        <ServiceGrid services={featuredServices} />
-      </Section>
-    </div>
-  )}
-
-  <div data-reveal>
-    <FeatureSplit heading="Why Choose Us" ctaText="Our Services" ctaHref="/services" reverse>
-      <p>A short paragraph about the practice's approach to care goes here — replace with real client copy.</p>
-    </FeatureSplit>
-  </div>
-
-  <div data-reveal>
-    <Section tone="soft">
-      <BeforeYourVisit tips={visitTips} />
-    </Section>
-  </div>
-
-  <div data-reveal>
-    {/* dark tone, added with Section (2026-09-21) — proves the tone system's
-       heading/link contrast fix on a real page; also closes a real gap this
-       block had (every other home section has an intro heading, this
-       didn't). "alt" tone is Section's other dark option, meant for a
-       section with a real background image behind it — nothing on this
-       page needs that yet (see Plan.md item A4), so it isn't demoed here. */}
-    <Section tone="dark">
-      <h2 class="home-heading">What Our Clients Say</h2>
-      <TestimonialSlider
-        testimonials={testimonials.map((t) => ({
-          name: t.data.name,
-          testimonial: t.data.testimonial,
-          image: t.data.image,
-          imageAltText: t.data.imageAltText,
-        }))}
-      />
-    </Section>
-  </div>
-
-  <CtaBand heading="Ready to schedule a visit?" />
-
-  <div data-reveal>
-    <LocationSection />
-  </div>
+<BaseLayout title={"High-Quality Vet Hospital in Cadiz, KY | Trigg County Veterinary Clinic"} titleTemplate="full" description={"Did You Search For \"Vet Near Me\"? We've Got You Covered. Trigg County Veterinary Clinic Has Quality Vet Care In Cadiz."}>
+<div id="hero-section" class="hero">
+<div data-poster-url="/images/site/6012044_Dog_Animal_1920x1080-poster-00001.jpg" data-video-urls="/images/site/6012044_Dog_Animal_1920x1080-transcode.mp4,/images/site/6012044_Dog_Animal_1920x1080-transcode.webm" data-autoplay="true" data-loop="true" data-beta-bgvideo-upgrade="false" id="hero-video-bg" class="hero-background w-background-video w-background-video-atom"><video id="1052533e-f393-41b5-0706-765316e64ddb-video" autoplay="" loop="" style="background-image:url(&quot;/images/site/6012044_Dog_Animal_1920x1080-poster-00001.jpg&quot;)" muted="" playsinline="" data-object-fit="cover"><source src="/images/site/6012044_Dog_Animal_1920x1080-transcode.mp4"><source src="/images/site/6012044_Dog_Animal_1920x1080-transcode.webm"></video>
+<div class="container container-hero-home-page w-container">
+<div class="hero-content">
+<div data-ix="left" data-ix-offset="2" class="hero-tagline-home">WELCOME TO</div>
+<div class="w-dyn-list">
+<div role="list" class="collection-list-2 w-dyn-items">
+<div role="listitem" class="w-dyn-item">
+<img src={site.logoWhite} loading="lazy" id="logo_white_header" alt="" class="logo-white-hero" /></div></div></div>
+<div data-ix="up" data-ix-delay="500" data-ix-offset="2" class="cta-wrapper cta-wrapper-flex-home">
+<a style="-webkit-transform:translate3d(0, 0px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 0px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 0px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 0px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0)" href="/online-pharmacy" data-lift class="button w-inline-block">
+<div class="text-button">Online pharmacy</div></a>
+<a href="/general-information-request" data-lift class="button whithe-version services-button w-inline-block">
+<div class="text-button">Contact Us</div></a></div></div></div></div></div>
+<div class="general-section no-margin gray-bg">
+<div class="container collage-container w-container">
+<div class="mt-2">
+<div class="gallery-grid">
+<a data-ix="left" data-ix-offset="10" href="#" class="office-gallery-lightbox w-inline-block w-lightbox w-node-ef292339-bdec-8fec-41ff-a2d3f0239240-f023923f">
+<img src="/images/site/I15A4901-edit-OPT.jpg" loading="lazy" width="852.5" alt="" class="office-gallery-thumbnail gallery" /></a>
+<a data-ix="up" data-ix-delay="100" data-ix-offset="10" href="#" class="office-gallery-lightbox side-images w-inline-block w-lightbox w-node-ef292339-bdec-8fec-41ff-a2d3f0239242-f023923f">
+<img src="/images/site/I15A4387-edit-OPT.jpg" loading="lazy" width="852.5" alt="" class="office-gallery-thumbnail gallery" /></a>
+<a data-ix="up" data-ix-delay="200" data-ix-offset="10" href="#" class="office-gallery-lightbox side-images w-inline-block w-lightbox w-node-_2f0ce9bc-c039-8b97-b632-c7c4765423b0-f023923f">
+<img src="/images/site/I15A4575-edit-OPT.jpg" loading="lazy" width="852.5" alt="" class="office-gallery-thumbnail gallery" /></a></div></div></div></div>
+<div class="general-section no-margin new-padding">
+<div class="container practice-information-container w-container">
+<div data-line-hover="" class="text-center margin-50">
+<h4 class="section-title-top">Your pet&#x27;s health is our priority</h4>
+<div class="section-line-animation-div">
+<div style="width:20%" class="color-line"></div></div>
+<h2 id="expert-care-line" class="section-title">EXPERT VETERINARY CARE IN {site.addressLocality}</h2></div>
+<div class="content-center">
+<div class="text-block-practice-information">
+<p data-ix="up" data-ix-delay="100" data-ix-offset="20" id="intro-par" class="paragraph-3 first-section-home">{site.practiceName} proudly serves {site.serviceAreaOfCoverage}. We take pride in providing our patients with the best care, doing everything in our hands for the health and safety of your four-legged friends. We work to make sure your pet is the healthiest they can be, and to reciprocate the unconditional love they give to us.</p></div>
+<div data-ix="up" data-ix-offset="20" class="image-practice-information">
+<img alt="" src="/images/site/I15A4397-edit-OPT-crop.jpg" loading="lazy" class="image-3" /></div></div></div></div>
+<div class="general-section no-margin new-padding light-blue-bg">
+<div class="container doctors-section-home w-container">
+<div class="collection-list-wrapper-2 w-dyn-list">
+<div role="list" class="w-dyn-items">
+{doctors.map((d) => (
+<div role="listitem" class="doctors-section-grid w-dyn-item">
+<div data-ix="left" data-ix-offset="20" class="doctor-image-wrapper doctor-image-home w-node-_105c439d-cf6d-dfb6-f25f-f083c0b38e2b-ad395609">
+{d.data.mainImage && <img src={d.data.mainImage.src} loading="lazy" alt={d.data.imageAltText || "Doctor's Headshot"} class="grid-image w-node-bcc7b420-5e5d-5151-e155-707f4c3ef12b-ad395609" />}</div>
+<div data-ix="up" data-ix-offset="20" class="content-grid-wrapper doctors-bio-home w-node-_90fc006c-d2f2-99d6-614b-9e1bd7b17f24-ad395609">
+<div class="div-block-8">
+<h4 class="section-title-top">Skillful, Compassionate care</h4>
+<h2 class="display-2">{d.data.name}</h2>
+<div class="content-rt doctor-bio-home w-richtext" set:html={d.data.bioShort}></div></div>
+<div class="cti-wrapper met-the-doctor-home">
+<div class="inline-block">
+<a href="/meet-the-team" class="button button-color-outline w-inline-block">
+<div>More About&nbsp; </div>
+<div>{d.data.shortName}</div></a></div></div></div></div>
+))}</div></div></div></div>
+<section class="general-section no-margin new-padding">
+<div class="w-layout-blockcontainer container services-section w-container">
+<div class="w-layout-grid services-homepage-grid">
+<div data-ix="right" data-ix-offset="20" id="SVC-1" data-line-hover="" class="services-div-block w-node-be0c6237-c526-3220-d650-9f5809613c33-ad395609">
+<img src="/images/site/icon-service_examinations.svg" loading="lazy" id="SVC-ICON-1" alt="" class="graphic-icon homepage" />
+<h3 id="SVC-TITLE-1" class="featured-service-heading">Wellness Care</h3>
+<div class="section-line-animation-services-div">
+<div style="width:20%" class="color-line-services"></div></div>
+<p id="SVC-BLURB-1" class="paragraph home-services">From puppy visits to senior check-ups, our team partners with you to keep your pet healthy at every stage — with thorough exams, vaccines, and preventive care tailored to their needs.</p>
+<a href="/services/pet-examinations-near-me" class="button blue-text w-button">Learn More</a></div>
+<div data-ix="right" data-ix-delay="150" data-ix-offset="20" id="SVC-2" data-line-hover="" class="services-div-block w-node-_99962530-0c95-4bf7-6577-e4e512d53836-ad395609">
+<img src="/images/site/icon-service_pet-emergency.svg" loading="lazy" id="SVC-ICON-2" alt="" class="graphic-icon homepage" />
+<h3 id="SVC-TITLE-2" class="featured-service-heading">Urgent Care</h3>
+<div class="section-line-animation-services-div">
+<div style="width:20%" class="color-line-services"></div></div>
+<p id="SVC-BLURB-2" class="paragraph home-services">When something isn&#x27;t right, you don&#x27;t want to wait. We offer same-day urgent care for sick or injured pets across Trigg, Christian, and Caldwell Counties so help is close by.</p>
+<a href="/services/urgent-care-near-me" class="button blue-text w-button">Learn More</a></div>
+<div data-ix="right" data-ix-delay="300" data-ix-offset="20" id="SVC-3" data-line-hover="" class="services-div-block w-node-_1b647c1d-d8aa-4be0-9276-b620848d1e97-ad395609">
+<img src="/images/site/icon-service_Surgery.svg" loading="lazy" id="SVC-ICON-3" alt="" class="graphic-icon homepage" />
+<h3 id="SVC-TITLE-3" class="featured-service-heading">Soft Tissue Surgeries</h3>
+<div class="section-line-animation-services-div">
+<div style="width:20%" class="color-line-services"></div></div>
+<p id="SVC-BLURB-3" class="paragraph home-services">From routine spays and neuters to more complex procedures, our experienced team performs soft tissue surgeries with careful monitoring and compassionate recovery support every step of the way.</p>
+<a href="/services/pet-soft-tissue-surgery-near-me" class="button blue-text w-button">Learn More</a></div></div></div></section>
+<section class="general-section no-margin new-padding hide">
+<div class="w-layout-blockcontainer container centered w-container">
+<h2 id="expert-care-line" class="section-title">Community Pet Program</h2>
+<p class="paragraph-4">Our Community Pet Program offers low cost spay and neuter services for qualifying pet owners. Pre registration is currently open for upcoming program dates. Limited spots may be available.</p>
+<div class="button-div">
+<a data-ix="right" data-ix-offset="10" data-lift href="/comunity-pet-program" class="button emergency-button w-button">start your application</a></div></div></section>
+<WfEmergencySection />
+<section class="general-section no-margin new-padding light-blue-bg">
+<div class="container testimonial-container w-container">
+<div data-line-hover="" class="text-center margin-40">
+<h4 class="section-title-top">SUCCESS STORIES</h4>
+<h2 class="section-title">REVIEWS &amp; TESTIMONIALS</h2>
+<div class="section-line-animation-div">
+<div style="width:20%" class="color-line"></div></div></div>
+<div data-delay="4000" data-animation="slide" class="slider w-slider" data-slider data-autoplay="false" data-easing="ease" data-hide-arrows="false" data-disable-swipe="false" data-autoplay-limit="0" data-nav-spacing="3" data-duration="500" data-infinite="true">
+<div class="mask w-slider-mask">
+{testimonials.map((t, i) => (
+<div class="slide w-slide">
+<div class="testimonial">
+<p class:list={["paragraph", i === 0 && "testimonial-paragraph"]}>{t.data.testimonial}</p>
+{t.data.image && <img src={t.data.image.src} loading="lazy" alt={t.data.imageAltText || ""} class="google-testimonial-icon" />}
+<h3 class="patients-name-testimonial">- {t.data.nameBold ? <strong>{t.data.name}</strong> : t.data.name} -</h3></div></div>
+))}</div>
+<div class="left-arrow w-slider-arrow-left">
+<div class="iconleft w-icon-slider-left"></div></div>
+<div class="right-arrow w-slider-arrow-right">
+<div class="icon-right w-icon-slider-right"></div></div>
+<div class="slide-nav w-slider-nav w-slider-nav-invert w-round"></div></div></div></section>
 </BaseLayout>
-
-<style>
-  .home-heading { text-align: center; margin: 0 0 var(--space-lg); }
-</style>
