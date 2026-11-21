@@ -56,16 +56,16 @@
                           (white text stays AA even over a white page) */
 
   /* --- Brand ------------------------------------------------------------- */
-  --main: #2b8fb3; /* primary brand (live Base --main) */
+  --main: #247998; /* primary brand (live Base --main) */
   --main-dark: #0e1821; /* darkest brand (live Base --main-dark) */
   --main-light: #7ec6e0; /* lighter brand (live Base --main-light) */
   --main-soft: #c4cfd5; /* muted brand (live Base --main-soft) */
-  --cta: #2b8fb3; /* the action color (live Base --cta) */
+  --cta: #267f9f; /* the action color (live Base --cta) */
   --cta-hover: #123d4c; /* CTA hover/pressed (live Base --cta-hover) */
 
   /* --- Translucent siblings & effects ------------------------------------ */
   --white-o85: #ffffffd9; /* white @85% — text on dark, glass panels */
-  --main-o50: #2b8fb380; /* --main @50% (live Base --main-o50) */
+  --main-o50: #24799880; /* --main @50% (live Base --main-o50) */
   --main-soft-o50: #c4cfd580; /* --main-soft @50% (live Base --main-soft-o50) */
   --overlay-color: #00000080; /* black @50% — modal/hero scrim */
   --shadow: #0000001a; /* black @10% — the shadow COLOR (see --shadow-* below) */
@@ -81,7 +81,7 @@
   --on-cta: var(--white); /* text/icons on --cta buttons. The generator sets this
                             to --main-dark instead when the brand accent is too
                             light for white text. */
-  --focus-ring: var(--main-light); /* :focus-visible outline color */
+  --focus-ring: var(--main); /* :focus-visible outline color */
 
   /* Header state (JS toggles .is-scrolled; Header.astro re-points these) */
   --header-bg: transparent;
