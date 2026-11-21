@@ -10,7 +10,8 @@ import { getAllSocialLinks } from "../lib/data/socialLinks";
 
 const site = await getSiteInfo();
 const tel = phoneHref(site);
-const socials = (await getAllSocialLinks()).reverse();
+// Items with no link are hidden, matching live (Google + Facebook only).
+const socials = (await getAllSocialLinks()).filter((s) => s.data.link).reverse();
 ---
 
 <div class="general-section">
