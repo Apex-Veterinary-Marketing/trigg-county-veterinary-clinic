@@ -167,3 +167,9 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
     max-height: calc(100dvh - 5em);
   }
 }
+/* The booking band's button slides in from the right (data-ix="right", 100px).
+   Until it runs, its start position pokes past a phone's right edge and widens
+   the layout (Meet the Team: 375px → ~449px, so phones zoom out). Webflow's IX2
+   only applies that offset once the slide starts; clipping the band's x
+   overflow keeps the page at the viewport width without changing the slide. */
+.cta-section { overflow-x: clip; }
