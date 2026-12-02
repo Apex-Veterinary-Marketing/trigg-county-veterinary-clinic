@@ -10,3 +10,6 @@
 /online-forms /general-information-request 301
 /faq / 301
 /community-pet-program-low-income /comunity-pet-program 301
+# Added by skeleton-launch-prep 2026-12-02 (old Webflow URLs)
+/services/electrocardiogram-near-me /services/cardiac-and-anesthesia-monitoring-near-me 301
+/services/electrocardiogram-near-me/ /services/cardiac-and-anesthesia-monitoring-near-me 301

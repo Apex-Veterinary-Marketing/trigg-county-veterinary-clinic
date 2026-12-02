@@ -79,5 +79,6 @@ export default defineConfig({
     "/online-forms": "/general-information-request",
     "/faq": "/",
     "/community-pet-program-low-income": "/comunity-pet-program",
+    "/services/electrocardiogram-near-me": "/services/cardiac-and-anesthesia-monitoring-near-me",
   },
 });
