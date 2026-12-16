@@ -123,7 +123,7 @@ export const siteInfo: SiteInfo = {
   googleWidgetId: "ChIJsaE3P8bGeogRqFPNW7cWBVs",
   footerAbout:
     "Trigg County Veterinary Clinic proudly serves Trigg, Christian, Caldwell Counties with compassionate, high-quality care for the health and safety of your four-legged friends.",
-  url: "https://www.triggcountyvet.com",
+  url: "https://triggcountyvet.com",
   logoWhite: "/images/site/white 2026, 04_34_05 p.m..png",
   logoColor: "/images/site/logo trigg county.png",
 };
